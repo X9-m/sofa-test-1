@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>صوفه | Sofah — الحجوزات</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
+  <style>
+    :root{
+      --bg: #0f1218;
+      --surface: rgba(255,255,255,.06);
+      --border: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.70);
+      --brand: #c9a86a;
+      --brand-2: #6aa6c9;
+      --radius: 18px;
+    }
+
+    body{
+      background:
+        radial-gradient(900px 500px at 10% 10%, rgba(106,166,201,.18), transparent 60%),
+        radial-gradient(900px 500px at 90% 0%, rgba(201,168,106,.18), transparent 55%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .glass{
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 14px 40px rgba(0,0,0,.35);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-badge{
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: .35rem .7rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .btn-brand{
+      background: linear-gradient(135deg, var(--brand), var(--brand-2));
+      border: 0;
+      color: #0b0d12;
+      font-weight: 700;
+    }
+    .btn-brand:hover{ filter: brightness(1.05); }
+
+    .form-control, .form-select{
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+    }
+    .form-control::placeholder{ color: rgba(255,255,255,.45); }
+    .form-control:focus, .form-select:focus{
+      border-color: rgba(201,168,106,.55);
+      box-shadow: 0 0 0 .25rem rgba(201,168,106,.12);
+      background: rgba(255,255,255,.07);
+      color: var(--text);
+    }
+
+    .hero-title{
+      letter-spacing: .2px;
+      line-height: 1.15;
+    }
+
+    footer{
+      color: var(--muted);
+    }
+
+    .lang-wrap{ gap: .5rem; }
+
+    .lang-chip{
+      height: 36px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      background: rgba(255,255,255,.04);
+    }
+
+    .lang-btns{
+      border-radius:999px;
+      overflow:hidden;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.03);
+      position:relative;
+    }
+
+    .lang-btns::before{
+      content:"";
+      position:absolute;
+      inset:-2px;
+      background:conic-gradient(from 180deg, transparent 0 35%, rgba(201,168,106,.55) 45%, rgba(106,166,201,.55) 60%, transparent 70% 100%);
+      filter:blur(10px);
+      opacity:.25;
+      animation:langGlow 2.6s linear infinite;
+      pointer-events:none;
+    }
+
+    @keyframes langGlow{
+      to{ transform:rotate(360deg); }
+    }
+
+    .lang-btns .btn{
+      position:relative;
+      z-index:1;
+      border:0;
+      border-radius:0;
+      height:36px;
+      min-width:52px;
+      background:transparent;
+      color:var(--text);
+    }
+
+    .lang-btns .btn + .btn{
+      border-right:1px solid var(--border);
+    }
+
+    .lang-btns .btn.active{
+      background:linear-gradient(135deg,var(--brand),var(--brand-2));
+      color:#0b0d12;
+    }
+.modal-header {
+  display: flex;
+  flex-direction: row-reverse; 
+  justify-content: space-between;
+  align-items: center;
+}
+    .lang-btns .btn.active::after{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background:radial-gradient(120px 60px at 30% 30%, rgba(255,255,255,.45), transparent 60%);
+      opacity:.35;
+      pointer-events:none;
+    }
+
+    .modal-content{
+      background: rgba(15,18,24,.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 18px 50px rgba(0,0,0,.55);
+    }
+
+    .modal-header, .modal-footer{
+      border-color: rgba(255,255,255,.08);
+    }
+
+    .toast{
+      background: rgba(15,18,24,.92);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+    }
+
+    .invalid-feedback{
+      color: rgba(255, 120, 120, .95);
+    }
+
+    .turnstile-wrap{
+      display:flex;
+      justify-content:center;
+    }
+
+    .hint{
+      color: var(--muted);
+      font-size: .9rem;
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="navbar navbar-expand-lg py-3">
+    <div class="container">
+      <a class="navbar-brand fw-bold text-white d-flex align-items-center gap-2" href="#">
+        <i class="bi bi-stars" style="color:var(--brand)"></i>
+        <span data-i18n="brand">صوفه</span>
+      </a>
+
+      <button class="navbar-toggler border-0 text-white" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <i class="bi bi-list fs-2"></i>
+      </button>
+
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-lg-auto me-lg-3 gap-lg-2">
+          <li class="nav-item"><a class="nav-link text-white-50" href="#reserve" data-i18n="nav.reserve">حجز</a></li>
+        </ul>
+
+        <div class="d-flex align-items-center lang-wrap">
+          <span class="lang-chip">
+            <i class="bi bi-translate"></i>
+            <span data-i18n="lang.label">اللغة</span>
+          </span>
+
+          <div class="btn-group lang-btns" role="group" aria-label="Language">
+            <button id="btnAr" type="button" class="btn btn-sm btn-outline-light active">AR</button>
+            <button id="btnEn" type="button" class="btn btn-sm btn-outline-light">EN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <header class="container my-4">
+    <div class="glass p-4 p-lg-5">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-7">
+          <div class="brand-badge mb-3">
+            <i class="bi bi-calendar2-check" style="color:var(--brand)"></i>
+            <span data-i18n="hero.badge">حجوزات صوفه للأثاث والصيانة</span>
+          </div>
+
+          <h1 class="hero-title display-5 fw-bold mb-3">
+            <span data-i18n="hero.title1">احجز موعداً مع</span>
+            <span style="color:var(--brand)" data-i18n="hero.title2">صوفه</span>
+          </h1>
+
+          <p class="lead text-white-50 mb-4" data-i18n="hero.desc">مرحباً، كيف يمكننا خدمتك اليوم؟</p>
+
+          <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-brand px-4 py-2" href="#reserve">
+              <i class="bi bi-plus-circle me-1"></i>
+              <span data-i18n="hero.cta">طلب حجز</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="glass p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <div class="fw-semibold" data-i18n="side.title">معلومات سريعة</div>
+              <i class="bi bi-info-circle text-white-50"></i>
+            </div>
+            <div class="d-grid gap-2">
+              <div class="d-flex justify-content-between">
+                <span class="text-white-50" data-i18n="side.hours">ساعات العمل</span>
+                <span class="fw-semibold">10:00 - 23:00</span>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-white-50" data-i18n="side.phone">الهاتف</span>
+                <span class="fw-semibold">+962 7X XXX XXXX</span>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span class="text-white-50" data-i18n="side.location">الموقع</span>
+                <span class="fw-semibold" data-i18n="side.locationVal">عمّان</span>
+              </div>
+            </div>
+            <hr class="border-white border-opacity-10 my-3">
+            <div class="hint" data-i18n="side.note">سيتم تحديد الوقت من الإدارة وإرساله لك عبر واتساب أو رسالة نصية.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="reserve" class="glass p-4 p-lg-5 mb-4">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <h2 class="h4 fw-bold m-0">
+          <i class="bi bi-pencil-square me-2" style="color:var(--brand)"></i>
+          <span data-i18n="form.title">طلب حجز</span>
+        </h2>
+        <span class="text-white-50 small" data-i18n="form.sub">املأ البيانات لإرسال الطلب</span>
+      </div>
+
+      <form id="reservationForm" class="row g-3" novalidate>
+        <div class="col-md-6">
+          <label class="form-label text-white-50" data-i18n="form.name">الاسم الكامل</label>
+          <input id="name" class="form-control" required />
+          <div class="invalid-feedback" data-i18n="form.nameErr">الرجاء إدخال اسم واسم عائلة.</div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label text-white-50" data-i18n="form.phone">رقم الهاتف</label>
+          <input id="phone" class="form-control" inputmode="numeric" maxlength="10" required />
+          <div class="invalid-feedback" data-i18n="form.phoneErr">رقم الهاتف يجب أن يكون 10 أرقام ويبدأ بـ 077 أو 078 أو 079.</div>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label text-white-50" data-i18n="form.type">نوع الحجز</label>
+          <select id="bookingType" class="form-select" required>
+            <option value="" selected disabled data-i18n="form.typePh">اختر نوع الحجز</option>
+            <option value="measure" data-i18n="type.measure">قياس مساحة للتفصيل</option>
+            <option value="ready" data-i18n="type.ready">استفسار عن الأثاث الجاهز</option>
+            <option value="maintenance" data-i18n="type.maintenance">طلب صيانة منزلية</option>
+            <option value="shipping" data-i18n="type.shipping">الشحن للإصلاح</option>
+          </select>
+          <div class="invalid-feedback" data-i18n="form.typeErr">الرجاء اختيار نوع الحجز.</div>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label text-white-50" data-i18n="form.date">التاريخ</label>
+          <input id="date" type="date" class="form-control" required />
+          <div class="invalid-feedback" data-i18n="form.dateErr">الرجاء اختيار التاريخ.</div>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label text-white-50" data-i18n="form.contact">طريقة التواصل</label>
+          <select id="contactMethod" class="form-select" required>
+            <option value="whatsapp" data-i18n="contact.whatsapp">واتساب</option>
+            <option value="sms" data-i18n="contact.sms">رسالة نصية</option>
+          </select>
+          <div class="invalid-feedback" data-i18n="form.contactErr">اختر طريقة التواصل.</div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label text-white-50" data-i18n="form.loc">موقع الزبون</label>
+          <div class="d-flex gap-2 flex-wrap">
+            <input id="locationText" class="form-control flex-grow-1" readonly required />
+            <button id="pickLocationBtn" type="button" class="btn btn-outline-light px-4">
+              <i class="bi bi-geo-alt me-1"></i>
+              <span data-i18n="form.locBtn">تحديد الموقع</span>
+            </button>
+          </div>
+          <input type="hidden" id="locationLat" />
+          <input type="hidden" id="locationLng" />
+          <div class="invalid-feedback d-block" id="locationErr" style="display:none" data-i18n="form.locErr">الرجاء تحديد الموقع قبل الإرسال.</div>
+        </div>
+
+        <div class="col-12">
+          <label class="form-label text-white-50" data-i18n="form.notes">ملاحظات</label>
+          <input id="notes" class="form-control" />
+        </div>
+
+        <div class="col-12">
+          <div class="turnstile-wrap">
+            <div id="tsBox"></div>
+          </div>
+          <div class="invalid-feedback d-block" id="robotErr" style="display:none" data-i18n="form.robotErr">يرجى إكمال التحقق</div>
+        </div>
+
+        <div class="col-12 d-flex gap-2 flex-wrap">
+          <button id="submitBtn" class="btn btn-brand px-4" type="submit">
+            <span data-i18n="form.send">إرسال الطلب</span>
+          </button>
+          <button id="clearBtn" class="btn btn-outline-light px-4" type="button">
+            <span data-i18n="form.clear">مسح الحقول</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <footer class="py-4 text-center">
+      <div class="small">
+        <span data-i18n="footer">© صوفه — حجوزات</span>
+        <span class="text-white-50"> | eng mohammad twait</span>
+      </div>
+    </footer>
+  </main>
+
+  <div class="modal fade" id="welcomeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-stars" style="color:var(--brand)"></i>
+            <h5 class="modal-title m-0" data-i18n="welcome.title" >أهلاً بك في صوفه</h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-white-50 mb-3" data-i18n="welcome.desc">اختر اللغة ثم ابدأ بإرسال طلب الحجز.</p>
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div class="brand-badge">
+              <i class="bi bi-translate"></i>
+              <span data-i18n="lang.label">اللغة</span>
+            </div>
+            <div class="btn-group lang-btns" role="group" aria-label="Language Modal">
+              <button id="btnAr2" type="button" class="btn btn-sm btn-outline-light active">AR</button>
+              <button id="btnEn2" type="button" class="btn btn-sm btn-outline-light">EN</button>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <a href="#reserve" class="btn btn-brand px-4" data-bs-dismiss="modal">
+            <span data-i18n="welcome.start">ابدأ</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="locationModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" data-i18n="loc.title">تحديد الموقع</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="d-grid gap-2">
+            <button id="useGeoBtn" type="button" class="btn btn-brand">
+              <i class="bi bi-crosshair me-1"></i>
+              <span data-i18n="loc.geo">استخدم موقعي الحالي</span>
+            </button>
+
+            <div class="glass p-3">
+              <div class="text-white-50 small mb-2" data-i18n="loc.manualLabel">أو أدخل وصفاً للموقع (منطقة/شارع)</div>
+              <input id="manualLocation" class="form-control" />
+              <div class="d-flex justify-content-end mt-2">
+                <button id="saveManualBtn" type="button" class="btn btn-outline-light px-4">
+                  <span data-i18n="loc.save">حفظ</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-white-50 small" id="geoStatus"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container position-fixed bottom-0 start-0 p-3">
+    <div id="appToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+      <div class="toast-body d-flex justify-content-between align-items-center gap-2">
+        <div id="toastMsg"></div>
+        <button type="button" class="btn-close btn-close-white ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const API_ENDPOINT = "/api/reservations"
+    const TURNSTILE_SITEKEY = "PUT_YOUR_SITE_KEY_HERE"
+
+    const T = {
+      ar: {
+        brand: "صوفه",
+        "lang.label": "اللغة",
+        nav: { reserve: "حجز" },
+        hero: { badge: "حجوزات صوفه للأثاث والصيانة", title1: "احجز موعداً مع", title2: "صوفه", desc: "مرحباً، كيف يمكننا خدمتك اليوم؟", cta: "طلب حجز" },
+        side: { title: "معلومات سريعة", hours: "ساعات العمل", phone: "الهاتف", location: "الموقع", locationVal: "عمّان", note: "سيتم تحديد الوقت من الإدارة وإرساله لك عبر واتساب أو رسالة نصية." },
+        form: {
+          title: "طلب حجز",
+          sub: "املأ البيانات لإرسال الطلب",
+          name: "الاسم الكامل",
+          phone: "رقم الهاتف",
+          type: "نوع الحجز",
+          typePh: "اختر نوع الحجز",
+          date: "التاريخ",
+          contact: "طريقة التواصل",
+          loc: "موقع الزبون",
+          locBtn: "تحديد الموقع",
+          notes: "ملاحظات",
+          send: "إرسال الطلب",
+          clear: "مسح الحقول",
+          nameErr: "الرجاء إدخال اسم واسم عائلة.",
+          phoneErr: "رقم الهاتف يجب أن يكون 10 أرقام ويبدأ بـ 077 أو 078 أو 079.",
+          typeErr: "الرجاء اختيار نوع الحجز.",
+          dateErr: "الرجاء اختيار التاريخ.",
+          contactErr: "اختر طريقة التواصل.",
+          locErr: "الرجاء تحديد الموقع قبل الإرسال.",
+          robotErr: "يرجى إكمال التحقق"
+        },
+        contact: { whatsapp: "واتساب", sms: "رسالة نصية" },
+        type: { measure: "قياس مساحة للتفصيل", ready: "استفسار عن الأثاث الجاهز", maintenance: "طلب صيانة منزلية", shipping: "الشحن للإصلاح" },
+        welcome: { title: "أهلاً بك في صوفه", desc: "اختر اللغة ثم ابدأ بإرسال طلب الحجز.", start: "ابدأ" },
+        loc: { title: "تحديد الموقع", geo: "استخدم موقعي الحالي", manualLabel: "أو أدخل وصفاً للموقع (منطقة/شارع)", save: "حفظ" },
+        footer: "© صوفه — حجوزات",
+        toast: {
+          sent: "تم إرسال الطلب بنجاح. سيتم إرسال الوقت عبر واتساب/رسالة.",
+          fail: "تعذر الإرسال الآن. تأكد من ربط قاعدة البيانات (API) ثم جرّب مرة أخرى.",
+          geoWait: "جاري تحديد الموقع...",
+          geoFail: "تعذر تحديد الموقع. أدخل الموقع يدويًا.",
+          locSaved: "تم حفظ الموقع.",
+          robot: "أكمل التحقق (Cloudflare)."
+        }
+      },
+      en: {
+        brand: "Sofah",
+        "lang.label": "Language",
+        nav: { reserve: "Booking" },
+        hero: { badge: "Sofah bookings for furniture & maintenance", title1: "Book with", title2: "Sofah", desc: "Welcome, how can we help today?", cta: "Request booking" },
+        side: { title: "Quick info", hours: "Hours", phone: "Phone", location: "Location", locationVal: "Amman", note: "Time will be set by admin and sent via WhatsApp or SMS." },
+        form: {
+          title: "Booking request",
+          sub: "Fill the form to submit",
+          name: "Full name",
+          phone: "Phone number",
+          type: "Booking type",
+          typePh: "Select booking type",
+          date: "Date",
+          contact: "Contact method",
+          loc: "Customer location",
+          locBtn: "Pick location",
+          notes: "Notes",
+          send: "Submit request",
+          clear: "Clear",
+          nameErr: "Please enter first & last name.",
+          phoneErr: "Phone must be 10 digits and start with 077, 078, or 079.",
+          typeErr: "Please select booking type.",
+          dateErr: "Please choose date.",
+          contactErr: "Select a contact method.",
+          locErr: "Please set your location before submitting.",
+          robotErr: "Please complete verification"
+        },
+        contact: { whatsapp: "WhatsApp", sms: "SMS" },
+        type: { measure: "Measure for custom work", ready: "Ask about ready furniture", maintenance: "Home maintenance request", shipping: "Shipping for repair" },
+        welcome: { title: "Welcome to Sofah", desc: "Choose your language then start your booking request.", start: "Start" },
+        loc: { title: "Pick location", geo: "Use my current location", manualLabel: "Or enter a location description (area/street)", save: "Save" },
+        footer: "© Sofah — Bookings",
+        toast: {
+          sent: "Request submitted. Time will be sent via WhatsApp/SMS.",
+          fail: "Submit failed. Connect the database API and try again.",
+          geoWait: "Getting location...",
+          geoFail: "Could not get location. Please enter it manually.",
+          locSaved: "Location saved.",
+          robot: "Complete Cloudflare verification."
+        }
+      }
+    }
+
+    const state = { lang: "ar", tsToken: "", tsWidgetId: null }
+    const $ = (id) => document.getElementById(id)
+
+    function showToast(msg){
+      $("toastMsg").textContent = msg
+      bootstrap.Toast.getOrCreateInstance($("appToast"), { delay: 4200 }).show()
+    }
+
+    function applyLang(lang){
+      state.lang = lang
+      document.documentElement.lang = (lang === "ar") ? "ar" : "en"
+      $("btnAr").classList.toggle("active", lang === "ar")
+      $("btnEn").classList.toggle("active", lang === "en")
+      $("btnAr2").classList.toggle("active", lang === "ar")
+      $("btnEn2").classList.toggle("active", lang === "en")
+
+      document.querySelectorAll("[data-i18n]").forEach(el=>{
+        const path = el.getAttribute("data-i18n").split(".")
+        let cur = T[lang]
+        for(const p of path){ cur = cur?.[p] }
+        if(typeof cur === "string") el.textContent = cur
+      })
+
+      $("name").placeholder  = (lang === "ar") ? "مثال: أحمد محمد" : "e.g., Ahmad Mohammad"
+      $("phone").placeholder = (lang === "ar") ? "0791234567" : "0791234567"
+      $("notes").placeholder = (lang === "ar") ? "اختياري (نوع الإصلاح/الشراء)" : "Optional (repair/purchase details)"
+      $("manualLocation").placeholder = (lang === "ar") ? "مثال: عمان - خلدا - شارع ..." : "e.g., Amman - Khalda - Street ..."
+    }
+
+    function normalizeSpaces(s){
+      return String(s || "").replace(/\s+/g, " ").trim()
+    }
+
+    function isNaturalName(name){
+      const v = normalizeSpaces(name)
+      if(v.length < 6) return false
+      if(v.length > 60) return false
+      if(/\d/.test(v)) return false
+      const parts = v.split(" ").filter(Boolean)
+      if(parts.length < 2) return false
+      if(parts.some(p => p.length < 2)) return false
+      const allowed = /^[A-Za-z\u0600-\u06FF'’\- ]+$/
+      if(!allowed.test(v)) return false
+      const uniq = new Set(v.replace(/ /g,"").toLowerCase().split(""))
+      if(uniq.size < 4) return false
+      return true
+    }
+
+    function isValidPhone(phone){
+      const v = String(phone || "").replace(/\D/g,"")
+      return /^(077|078|079)\d{7}$/.test(v)
+    }
+
+    function setInvalid(el, isInvalid){
+      el.classList.toggle("is-invalid", !!isInvalid)
+      el.classList.toggle("is-valid", !isInvalid)
+    }
+
+    async function submitToApi(payload){
+      const res = await fetch(API_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      })
+      if(!res.ok) throw new Error("API_FAILED")
+      return res.json().catch(()=>({ ok:true }))
+    }
+
+    function resetTurnstile(){
+      state.tsToken = ""
+      $("robotErr").style.display = "none"
+      if(window.turnstile && state.tsWidgetId !== null){
+        window.turnstile.reset(state.tsWidgetId)
+      }
+    }
+
+    function renderTurnstile(){
+      const box = $("tsBox")
+      if(!box) return
+      if(!window.turnstile) return
+      box.innerHTML = ""
+      state.tsWidgetId = window.turnstile.render(box, {
+        sitekey: TURNSTILE_SITEKEY,
+        theme: "dark",
+        callback: (token)=>{ state.tsToken = token || ""; $("robotErr").style.display = "none" },
+        "expired-callback": ()=>{ state.tsToken = ""; $("robotErr").style.display = "block" },
+        "error-callback": ()=>{ state.tsToken = ""; $("robotErr").style.display = "block" }
+      })
+    }
+
+    const welcomeModal = new bootstrap.Modal($("welcomeModal"), { backdrop: "static", keyboard: false })
+    const locationModal = new bootstrap.Modal($("locationModal"))
+
+    $("btnAr").addEventListener("click", ()=>applyLang("ar"))
+    $("btnEn").addEventListener("click", ()=>applyLang("en"))
+    $("btnAr2").addEventListener("click", ()=>applyLang("ar"))
+    $("btnEn2").addEventListener("click", ()=>applyLang("en"))
+
+    $("pickLocationBtn").addEventListener("click", ()=>{
+      $("geoStatus").textContent = ""
+      $("manualLocation").value = ""
+      locationModal.show()
+    })
+
+    $("useGeoBtn").addEventListener("click", ()=>{
+      $("geoStatus").textContent = T[state.lang].toast.geoWait
+      if(!navigator.geolocation){
+        $("geoStatus").textContent = T[state.lang].toast.geoFail
+        return
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos)=>{
+          const lat = pos.coords.latitude
+          const lng = pos.coords.longitude
+          $("locationLat").value = String(lat)
+          $("locationLng").value = String(lng)
+          $("locationText").value = `Lat: ${lat.toFixed(5)} , Lng: ${lng.toFixed(5)}`
+          $("locationErr").style.display = "none"
+          showToast(T[state.lang].toast.locSaved)
+          locationModal.hide()
+        },
+        ()=>{
+          $("geoStatus").textContent = T[state.lang].toast.geoFail
+        },
+        { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 }
+      )
+    })
+
+   $("saveManualBtn").addEventListener("click", ()=>{
+  const v = normalizeSpaces($("manualLocation").value);
+  if(v.length < 4){
+    $("geoStatus").textContent = (state.lang === "ar") ? "الرجاء إدخال وصف واضح للموقع." : "Please enter a clear location description.";
+    return;
+  }
+  $("locationLat").value = "";
+  $("locationLng").value = "";
+  $("locationText").value = v;
+  
+  $("locationErr").style.display = "none"; 
+  $("locationText").classList.remove("is-invalid");
+  $("locationText").classList.add("is-valid");
+  
+  showToast(T[state.lang].toast.locSaved);
+  locationModal.hide();
+})
+
+    $("clearBtn").addEventListener("click", ()=>{
+      $("reservationForm").reset()
+      $("locationText").value = ""
+      $("locationLat").value = ""
+      $("locationLng").value = ""
+      $("locationErr").style.display = "none"
+      document.querySelectorAll(".is-invalid,.is-valid").forEach(x=>x.classList.remove("is-invalid","is-valid"))
+      resetTurnstile()
+    })
+
+    $("phone").addEventListener("input", ()=>{
+      const digits = $("phone").value.replace(/\D/g,"").slice(0,10)
+      $("phone").value = digits
+    })
+
+    $("reservationForm").addEventListener("submit", async (e)=>{
+      e.preventDefault()
+
+      const name = normalizeSpaces($("name").value)
+      const phone = $("phone").value.replace(/\D/g,"")
+      const bookingType = $("bookingType").value
+      const date = $("date").value
+      const contactMethod = $("contactMethod").value
+      const notes = normalizeSpaces($("notes").value)
+      const locationText = normalizeSpaces($("locationText").value)
+      const locationLat = normalizeSpaces($("locationLat").value)
+      const locationLng = normalizeSpaces($("locationLng").value)
+      const turnstileToken = state.tsToken || ""
+
+      const nameOk = isNaturalName(name)
+      const phoneOk = isValidPhone(phone)
+      const typeOk = !!bookingType
+      const dateOk = !!date
+      const contactOk = !!contactMethod
+      const locOk = locationText.length > 0
+      const robotOk = turnstileToken.length > 0
+
+      setInvalid($("name"), !nameOk)
+      setInvalid($("phone"), !phoneOk)
+      setInvalid($("bookingType"), !typeOk)
+      setInvalid($("date"), !dateOk)
+      setInvalid($("contactMethod"), !contactOk)
+
+      $("locationErr").style.display = locOk ? "none" : "block"
+      $("robotErr").style.display = robotOk ? "none" : "block"
+
+      if(!robotOk){
+        showToast(T[state.lang].toast.robot)
+        return
+      }
+
+      if(!(nameOk && phoneOk && typeOk && dateOk && contactOk && locOk && robotOk)) return
+
+      const payload = {
+        name,
+        phone,
+        bookingType,
+        date,
+        contactMethod,
+        notes: notes || null,
+        location: {
+          text: locationText,
+          lat: locationLat || null,
+          lng: locationLng || null
+        },
+        lang: state.lang,
+        createdAt: new Date().toISOString(),
+        turnstileToken
+      }
+
+      const btn = $("submitBtn")
+      const oldHtml = btn.innerHTML
+      btn.disabled = true
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>${T[state.lang].form.send}`
+
+      try{
+        await submitToApi(payload)
+        showToast(T[state.lang].toast.sent)
+        $("reservationForm").reset()
+        $("locationText").value = ""
+        $("locationLat").value = ""
+        $("locationLng").value = ""
+        $("locationErr").style.display = "none"
+        document.querySelectorAll(".is-invalid,.is-valid").forEach(x=>x.classList.remove("is-invalid","is-valid"))
+        resetTurnstile()
+      }catch(_){
+        showToast(T[state.lang].toast.fail)
+        resetTurnstile()
+      }finally{
+        btn.disabled = false
+        btn.innerHTML = oldHtml
+      }
+    })
+
+    applyLang("ar")
+    welcomeModal.show()
+
+    window.__onTurnstileLoaded = ()=>{
+      renderTurnstile()
+    }
+  </script>
+ <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=__onTurnstileLoaded&render=explicit" async defer></script>
+</body>
+</html>
